@@ -20,6 +20,7 @@ body{font:17px/1.55 Marcellus,"Tiro Devanagari Hindi",Georgia,serif;color:var(--
 .stage{position:fixed;top:0;left:50%;width:var(--w);height:100lvh;transform:translateX(-50%);overflow:hidden;background:linear-gradient(#f9ebd9,#f3dcc2);box-shadow:0 0 60px rgba(75,18,48,.18)}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage canvas{pointer-events:none}
+.stage video{transform:scale(1.14);transform-origin:50% 0}
 .card{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 7svh) 26px 0;text-align:center;visibility:hidden}
 .card::before{content:"";position:absolute;inset:-6% -20% -14%;z-index:-1;background:radial-gradient(closest-side,rgba(255,246,230,.88),rgba(255,246,230,.55) 55%,transparent)}
 .card.night{color:var(--cream)}.card.night::before{background:radial-gradient(closest-side,rgba(44,20,38,.6),transparent)}
@@ -70,6 +71,10 @@ form .btn{margin:6px 0 0}
 .end{background:var(--rani);color:#ffe9cf;padding:60px 26px calc(env(safe-area-inset-bottom) + 72px)}
 .end .names,.end .and{color:#ffd894}.end p{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){.hint i{animation:none}}
+.auto,.hush{position:fixed;z-index:5;bottom:calc(env(safe-area-inset-bottom) + 18px);height:48px;border:0;border-radius:99px;background:rgba(255,246,230,.93);color:var(--rani);font:inherit;box-shadow:0 4px 18px rgba(75,18,48,.25);cursor:pointer}
+.auto{left:max(16px,calc(50vw - var(--w)/2 + 16px));padding:0 18px}
+.hush{right:max(16px,calc(50vw - var(--w)/2 + 16px));min-width:48px;padding:0 16px;font-size:17px}
+.auto:focus-visible,.hush:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -101,7 +106,7 @@ const DATA = {
   ],
   story: "", photos: ["photo1.png", "photo2.png", "photo3.png"], notes: [],
   rsvp: { whatsapp: "", by: "" },
-  music: "",
+  music: "song.mp3",
   closing: "With love, the Monga family", hashtag: "",
   words: { and: "and", blessings: "With the blessings of", open: "Scroll to open the doors", countdown: "Until we say yes",
     days: "days", hours: "hours", minutes: "minutes", seconds: "seconds", functions: "The celebrations", dress: "Wear", story: "Our story", photos: "The two of us",
@@ -241,8 +246,6 @@ if (when) $("ics").onclick = () => {
 };
 if (form) $("rsvp").onsubmit = e => { e.preventDefault(); const yes = $("r-a").selectedIndex === 0;
   location.href = `https://wa.me/${phone}?text=` + encodeURIComponent(`${both}\n${$("r-name").value}: ${$("r-a").value}` + (yes ? `\n${W.guests}: ${$("r-n").value}` : "")); };
-if (DATA.music) { const au = new Audio(DATA.music), b = document.createElement("button"); au.loop = true; b.className = "song"; b.textContent = "♪"; b.setAttribute("aria-label", "Play or pause music");
-  b.onclick = () => au.paused ? au.play().then(() => b.textContent = "❚❚") : (au.pause(), b.textContent = "♪"); document.body.append(b); }
 document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 /* a photo that is not there yet is hidden, and an empty photo section goes with it */
@@ -250,6 +253,46 @@ document.querySelectorAll(".photos img").forEach(img => img.addEventListener("er
   const box = img.parentElement; img.remove();
   if (!box.children.length) { const s = box.closest("section"), line = s.previousElementSibling?.matches(".toran") ? s.previousElementSibling : s.nextElementSibling; line?.matches(".toran") && line.remove(); s.remove(); ScrollTrigger.refresh(); }
 }));
+</script>
+<script>
+/* ============ Music and auto scroll ============ */
+{
+const make = cls => { const b = document.createElement("button"); b.type = "button"; b.className = cls; document.body.append(b); return b; };
+const autoBtn = make("auto"), sound = make("hush");
+
+/* music: put your own song next to index.html with the name song.mp3 */
+let want = true;
+const song = new Audio(DATA.music); song.loop = true; song.preload = "auto";
+const playing = () => !song.paused;
+const paint = () => { const on = playing(); sound.textContent = on ? "♪" : want ? "♪ Tap for music" : "♪ Off"; sound.setAttribute("aria-label", on ? "Turn music off" : "Turn music on"); };
+const start = () => { want = true; return song.play().then(paint, paint); };
+const stop = () => { want = false; song.pause(); paint(); };
+song.onerror = () => sound.hidden = true; // no song file yet: no button
+sound.onclick = () => playing() ? stop() : start();
+/* phones allow sound only after one touch */
+["touchend", "click", "keydown"].forEach(e => addEventListener(e, ev => { if (want && !playing() && ev.target !== sound) start(); }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) song.pause(); else if (want) start(); });
+
+/* auto scroll */
+let on = false, pos = 0, before = 0, held = false, touchY = 0;
+const end = () => document.documentElement.scrollHeight - innerHeight;
+const set = v => { on = v; pos = scrollY; before = 0; autoBtn.textContent = on ? "❚❚ Pause" : "▶ Auto"; };
+const run = t => { requestAnimationFrame(run); const dt = before ? Math.min(t - before, 50) / 1000 : 0; before = t;
+  if (!on || held) return;
+  if (Math.abs(scrollY - pos) > 60) return set(false); // moved by hand
+  pos = Math.min(end(), pos + dt * document.getElementById("stage").offsetHeight * .18); scrollTo(0, pos);
+  if (pos >= end() - 1) set(false); };
+autoBtn.onclick = () => { if (!on && scrollY >= end() - 2) scrollTo(0, 0); set(!on); };
+addEventListener("touchstart", e => { if (e.target === autoBtn || e.target === sound) return; held = true; touchY = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchmove", e => { if (held && Math.abs(e.touches[0].clientY - touchY) > 8) set(false); }, { passive: true });
+["touchend", "touchcancel"].forEach(e => addEventListener(e, () => { held = false; pos = scrollY; }));
+addEventListener("wheel", () => on && set(false), { passive: true });
+addEventListener("keydown", e => { if (on && /Arrow|Page|Home|End/.test(e.key)) set(false); });
+addEventListener("click", e => { if (e.target.closest(".btn")) set(false); });
+set(false); paint(); start(); requestAnimationFrame(run);
+const load = document.getElementById("load"), go = () => setTimeout(() => { if (scrollY < 20 && !matchMedia("(prefers-reduced-motion: reduce)").matches) set(true); }, 1500);
+load.classList.contains("done") ? go() : new MutationObserver((m, o) => { if (load.classList.contains("done")) { o.disconnect(); go(); } }).observe(load, { attributes: true });
+}
 </script>
 </body>
 </html>
