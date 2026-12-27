@@ -20,6 +20,15 @@ body{font:17px/1.55 Marcellus,"Tiro Devanagari Hindi",Georgia,serif;color:var(--
 .stage{position:fixed;top:0;left:50%;width:var(--w);height:100lvh;transform:translateX(-50%);overflow:hidden;background:linear-gradient(#f9ebd9,#f3dcc2);box-shadow:0 0 60px rgba(75,18,48,.18)}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage canvas{pointer-events:none}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0;z-index:0;transform-origin:50% 75%;transition:opacity .4s linear 1s,transform 1s linear 1s}
+.art.on{opacity:1;z-index:1;transform:scale(1.08);transition:opacity 1s,transform 9s ease-out}
+.stage canvas{z-index:2}
+.stage.beat .art.on{animation:beat .48s ease-in-out infinite}
+@keyframes beat{50%{translate:0 -5px}}
+body>.fall{position:fixed}
+.fall{position:absolute;top:-5%;z-index:2;width:10px;height:14px;border-radius:50% 0;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{top:105%;transform:rotate(520deg)}}
+@media(prefers-reduced-motion:reduce){.stage.beat .art.on{animation:none}.art.on{transform:none}}
 .stage video{transform:scale(1.14);transform-origin:50% 0}
 .card{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 7svh) 26px 0;text-align:center;visibility:hidden}
 .card::before{content:"";position:absolute;inset:-6% -20% -14%;z-index:-1;background:radial-gradient(closest-side,rgba(255,246,230,.88),rgba(255,246,230,.55) 55%,transparent)}
@@ -75,6 +84,25 @@ form .btn{margin:6px 0 0}
 .auto{left:max(16px,calc(50vw - var(--w)/2 + 16px));padding:0 18px}
 .hush{right:max(16px,calc(50vw - var(--w)/2 + 16px));min-width:48px;padding:0 16px;font-size:17px}
 .auto:focus-visible,.hush:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+.way{display:inline-block;padding:6px 0;color:var(--rani)}
+.scratch{position:relative;max-width:310px;height:150px;margin:0 auto;border-radius:18px;overflow:hidden;background:#fffaf1;box-shadow:inset 0 0 0 1.5px var(--gold);display:grid;place-content:center}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .7s}
+.scratch.open canvas{opacity:0;pointer-events:none}
+.mala{position:relative;max-width:300px;margin:0 auto;border-radius:999px 999px 16px 16px;overflow:hidden}
+.mala img,.mala svg{display:block;width:100%}
+.mala svg{position:absolute;inset:0;height:100%}
+.mala g{opacity:0;transform:translateY(-170px);transition:transform 1.1s cubic-bezier(.3,1.3,.5,1),opacity .4s}
+.mala g+g{transition-delay:1s}
+.mala.on g{opacity:1;transform:none}
+.dholbtn{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 84px);white-space:nowrap;padding:14px 26px;border:0;border-radius:99px;background:var(--rani);color:#fff6e6;font:inherit;box-shadow:0 6px 22px rgba(75,18,48,.35);cursor:pointer}
+.dholbtn[hidden]{display:none}
+.couple{position:absolute;left:0;right:0;margin:0 auto;bottom:5%;height:43%;z-index:2;opacity:0;pointer-events:none;transform-origin:50% 100%}
+.couple.go{opacity:1;animation:walk 6.5s ease-in-out forwards,step .65s ease-in-out infinite}
+@keyframes walk{from{transform:none}to{transform:translateY(-50%) scale(.36)}}
+@keyframes step{50%{translate:0 -5px;rotate:.5deg}}
+.art.on[src="reception.jpg"]{transform:none}
+.art[src="reception.jpg"]{transform:none}
+@media(prefers-reduced-motion:reduce){.couple.go{animation:none}}
 </style>
 </head>
 <body>
@@ -95,14 +123,21 @@ const DATA = {
   blessings: [],
   invite: "With joyful hearts, we invite you to celebrate the wedding of",
   date: "2027-04-21", time: "10:00", utcOffset: "+05:30",
-  weddingTitle: "Shubh Vivah", weddingNote: "",
+  weddingTitle: "The Auspicious Day", weddingNote: "Ring and Wedding Ceremony, 10:00 am onwards",
   venue: { name: "Green Lounge", address: "GT Karnal Road, Delhi", maps: "" },
   // scene: "day" (haldi courtyard), "night" (sangeet terrace), "after" (mandap, after the wedding). Leave out to choose automatically.
   functions: [
-    { name: "Haldi",     date: "2027-04-20", time: "10:00", place: "", dress: "Shades of yellow" },
-    { name: "Mehendi",   date: "2027-04-20", time: "15:00", place: "", dress: "Greens and florals" },
-    { name: "Sangeet",   date: "2027-04-20", time: "19:30", place: "", dress: "Festive glitter" },
-    { name: "Reception", date: "2027-04-22", time: "20:00", place: "", dress: "Formal or Indian festive" }
+    { name: "Ghardoli",        date: "2027-04-20", time: "17:00", place: "FFH Kirti Nagar, First Floor, New Delhi", scene: "day", art: "ghardoli.jpg", light: 1 },
+    { name: "Jaggo & Mehendi", date: "2027-04-20", time: "18:00", onwards: 1, place: "FFH Kirti Nagar, First Floor, New Delhi", scene: "night", art: "jaggo.jpg", light: 1 },
+    { name: "Anand Karaj",     date: "2027-04-21", time: "13:00", place: "Gurudwara: venue to be announced", scene: "after", art: "gurudwara.jpg", light: 1 },
+    { name: "Lunch",           date: "2027-04-21", time: "14:00", place: "Green Lounge, GT Karnal Road", scene: "after", art: "wedding.jpg", light: 1 },
+    { name: "Reception",       date: "2027-04-22", time: "19:00", onwards: 1, place: "Opulent by Miraya, B 14-15, Ghazipur Road, IP Extension", scene: "after", art: "reception.jpg", light: 1 }
+  ],
+  venues: [
+    { name: "FFH Kirti Nagar", key: "FFH", address: "First Floor, Kirti Nagar, New Delhi", events: "Ghardoli, Jaggo & Mehendi", maps: "https://www.google.com/maps/place/FFH+GRAND+BANQUET/@28.653979,77.1324815,17z/data=!3m1!4b1!4m6!3m5!1s0x390d039607aead45:0xe31b0ecc34f5dd89!8m2!3d28.653979!4d77.1350564!16s%2Fg%2F11vcxkm479" },
+    { name: "Green Lounge", key: "Green Lounge", address: "GT Karnal Road, Delhi", events: "Ring and Wedding Ceremony, Lunch", maps: "https://www.google.com/maps/place/Green+Lounge+Fusion/@28.6968205,77.1840029,17z/data=!3m1!4b1!4m6!3m5!1s0x390d020eede8b1c9:0xb46fabf2ba788772!8m2!3d28.6968205!4d77.1865778!16s%2Fg%2F11c5h44xbt" },
+    { name: "Gurudwara", key: "Gurudwara", address: "Venue to be announced", events: "Anand Karaj", maps: "" },
+    { name: "Opulent by Miraya", key: "Opulent", address: "B 14-15, Ghazipur Road, IP Extension", events: "Reception", maps: "https://www.google.com/maps/place/Opulent+By+Miraya/@28.6314811,77.3139553,17z/data=!3m1!4b1!4m6!3m5!1s0x390ce54630936a9d:0x6c810bb68126d427!8m2!3d28.6314811!4d77.3165302!16s%2Fg%2F11w8nr6znp" }
   ],
   story: "", photos: ["photo1.png", "photo2.png", "photo3.png"], notes: [],
   rsvp: { whatsapp: "", by: "" },
@@ -133,13 +168,13 @@ $("mono").textContent = `${[...A.name][0]} & ${[...B.name][0]}`;
 /* 1. cards: every scene of the film has a resting place [from, to] in seconds */
 const sceneOf = f => f.scene || (/reception|after ?party|vidaa?i|griha/i.test(f.name) ? "after"
   : /haldi|meh[ea]?n?di|pu?o?ja|poojan|tilak|chaak|mayra|bhaat|mandap|ganesh/i.test(f.name) || (f.time && f.time < "17:00") ? "day" : "night");
-const fnHtml = (f, n) => `<div class="fn write">${esc(f.name)}</div>` + p("big", longDay(f.date)) + p("small", [clock(f.time), f.place].filter(Boolean).join(", ")) + (n > 1 ? "" : p("small", f.dress && `${W.dress}: ${f.dress}`));
+const fnHtml = (f, n) => `<div class="fn write" data-art="${esc(f.art || "")}" data-light="${f.light || ""}">${esc(f.name)}</div>` + p("big", longDay(f.date)) + p("small", [clock(f.time) + (f.onwards ? " onwards" : ""), f.place].filter(Boolean).join(", ")) + (n > 1 ? "" : p("small", f.dress && `${W.dress}: ${f.dress}`));
 const fnCards = s => { const l = DATA.functions.filter(f => sceneOf(f) === s), n = l.length > 4 ? 2 : 1, out = [];
   for (let i = 0; i < l.length; i += n) out.push(l.slice(i, i + n).map(f => fnHtml(f, n)).join('<div class="gap"></div>')); return { list: out, two: n > 1 }; };
 const D = fnCards("day"), N = fnCards("night"), R = fnCards("after");
 const blessed = DATA.blessings.length ? p("small", W.blessings) + DATA.blessings.map(b => p("big gap", b)).join("") : "";
 const couple = (blessed ? "" : p("small", DATA.invite)) + names + (A.family || B.family ? `<div class="gap"></div>` + p("small", A.family) + p("small", B.family) : "");
-const wedding = `<div class="fn write">${esc(DATA.weddingTitle)}</div>` + p("big", longDay(DATA.date)) + p("small", DATA.weddingNote || clock(DATA.time)) + p("small gap", DATA.venue.name);
+const wedding = `<div class="fn write" data-art="wedding.jpg" data-light="1">${esc(DATA.weddingTitle)}</div>` + p("big", longDay(DATA.date)) + p("small", DATA.weddingNote || clock(DATA.time)) + p("small gap", DATA.venue.name);
 const SCENES = [
   { at: [0, .25],       cards: [""] },
   { at: [3.65, 3.95],   cards: [p("hi", DATA.shloka) + ""] },
@@ -198,8 +233,8 @@ addEventListener("touchend", wake, { once: true });
 
 /* 3. petals by day, golden sparks by night */
 const cv = $("petals"), g = cv.getContext("2d"); let cw, ch, vy = 0, sy = scrollY;
-const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cw = stage.clientWidth; ch = stage.clientHeight; cv.width = cw * d; cv.height = ch * d; g.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener("resize", fit);
-const bits = Array.from({ length: calm ? 0 : 18 }, () => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 7, a: Math.random() * 7, w: .4 + Math.random(), c: ["#d43a7c", "#f08fae", "#ee9a2c"][Math.random() * 3 | 0] }));
+const fit = () => { const d = 1; cw = stage.clientWidth; ch = stage.clientHeight; cv.width = cw * d; cv.height = ch * d; g.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener("resize", fit);
+const bits = Array.from({ length: calm ? 0 : 10 }, () => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 7, a: Math.random() * 7, w: .4 + Math.random(), c: ["#d43a7c", "#f08fae", "#ee9a2c"][Math.random() * 3 | 0] }));
 function frame() {
   requestAnimationFrame(frame); if (document.hidden) return;
   now = calm ? film.t : now + (film.t - now) * .22;
@@ -220,8 +255,8 @@ frame();
 /* 4. everything after the film */
 const toran = `<svg class="toran" viewBox="0 0 390 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 53 }, (_, i) => { const u = i % 13 / 13, x = i * 7.5, yy = 6 + Math.sin(u * Math.PI) * 24; return `<circle cx="${x}" cy="${yy}" r="5" fill="${i % 3 ? "#ee9a2c" : "#f4b73f"}"/>` + (i % 13 ? "" : `<path d="M${x} 8q9 13 0 30q-9-17 0-30" fill="#5d7f43"/>`); }).join("")}</svg>`;
 const sec = (title, html) => html ? `<section>${title ? `<h2>${esc(title)}</h2>` : ""}${html}</section>` : "";
-const all = [...DATA.functions, ...(DATA.date ? [{ name: DATA.weddingTitle, date: DATA.date, time: DATA.time, place: DATA.venue.name, dress: "" }] : [])].sort((a, b) => order(a).localeCompare(order(b)));
-const list = all.length ? `<ul class="list">${all.map(f => `<li>${f.date ? `<time datetime="${esc(f.date)}"><b>${day(f.date, { day: "numeric" })}</b>${day(f.date, { month: "short" })}</time>` : "<span></span>"}<div><h3>${esc(f.name)}</h3>${p("small", [f.date && day(f.date, { weekday: "long" }), clock(f.time)].filter(Boolean).join(", "))}${p("small", f.place)}${p("small", f.dress && `${W.dress}: ${f.dress}`)}</div></li>`).join("")}</ul>` : "";
+const all = [...DATA.functions, ...(DATA.date ? [{ name: DATA.weddingTitle, date: DATA.date, time: DATA.time, onwards: 1, place: DATA.venue.name + ", GT Karnal Road", dress: "" }] : [])].sort((a, b) => order(a).localeCompare(order(b)));
+const list = all.length ? `<ul class="list">${all.map(f => `<li>${f.date ? `<time datetime="${esc(f.date)}"><b>${day(f.date, { day: "numeric" })}</b>${day(f.date, { month: "short" })}</time>` : "<span></span>"}<div><h3>${esc(f.name)}</h3>${p("small", [f.date && day(f.date, { weekday: "long" }), clock(f.time) + (f.onwards ? " onwards" : "")].filter(Boolean).join(", "))}${p("small", f.place)}${(v => v && v.maps ? `<a class="small way" target="_blank" rel="noopener" href="${esc(v.maps)}">${esc(W.directions)}</a>` : "")(DATA.venues.find(v => (f.place || "").includes(v.key)))}${p("small", f.dress && `${W.dress}: ${f.dress}`)}</div></li>`).join("")}</ul>` : "";
 const when = DATA.date ? new Date(`${DATA.date}T${DATA.time || "12:00"}:00${DATA.utcOffset}`) : null, V = DATA.venue;
 const map = V.maps || (V.name || V.address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([V.name, V.address].filter(Boolean).join(", ")) : "");
 const count = when && when > Date.now() ? `<div class="count">${["days", "hours", "minutes", "seconds"].map(k => `<div><b id="c-${k}">0</b><span>${esc(W[k])}</span></div>`).join("")}</div>` : "";
@@ -231,7 +266,7 @@ const blocks = [
   sec(W.countdown, count + (when ? `<button class="btn line" id="ics">${esc(W.calendar)}</button>` : "")),
   sec(W.functions, list), sec(W.story, p("", DATA.story)),
   sec(W.photos, DATA.photos.length ? `<div class="photos">${DATA.photos.map(s => `<img src="${esc(s)}" alt="${esc(both)}" loading="lazy">`).join("")}</div>` : ""),
-  sec(W.venue, map ? p("big", V.name) + p("", V.address) + `<a class="btn" href="${esc(map)}" target="_blank" rel="noopener">${esc(W.directions)}</a>` : ""),
+  sec(W.venue, DATA.venues.map(v => `<div class="gap">${p("big", v.name)}${p("small", v.address)}${p("small", v.events)}${v.maps ? `<a class="btn" href="${esc(v.maps)}" target="_blank" rel="noopener">${esc(W.directions)}</a>` : ""}</div>`).join("<br>")),
   sec(W.notes, DATA.notes.map(n => p("gap", n)).join("")),
   sec(W.rsvp, form && (DATA.rsvp.by ? p("gap", `${W.rsvpBy} ${DATA.rsvp.by}`) : "") + form)
 ].filter(Boolean);
@@ -257,30 +292,65 @@ document.querySelectorAll(".photos img").forEach(img => img.addEventListener("er
 <script>
 /* ============ Music and auto scroll ============ */
 {
+/* each function's picture stays until the next one dissolves over it */
+const stageEl = document.getElementById("stage"), calmer = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cards = [...document.querySelectorAll(".card")], arts = {};
+cards.forEach(card => { card.style.zIndex = 3; const t = card.querySelector("[data-art]"), src = t?.dataset.art; if (!src) return;
+  card.dataset.pic = src; if (arts[src]) return;
+  const img = arts[src] = new Image(); img.className = "art"; img.alt = "";
+  img.onload = () => { img.ok = true; cards.forEach(c => c.dataset.pic === src && t.dataset.light && c.classList.remove("night")); stageEl.append(img); };
+  img.src = src; });
+const shower = () => { if (calmer) return; for (let i = 0; i < 26; i++) { const b = document.createElement("i"); b.className = "fall";
+  b.style.cssText = `left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s;animation-duration:${2 + Math.random() * 2}s;background:${["#ee9a2c", "#f4b73f", "#d43a7c"][i % 3]}`;
+  b.onanimationend = () => b.remove(); (scrollY > document.getElementById("track").offsetHeight - innerHeight ? document.body : stageEl).append(b); } };
+let current = "", jaggo = false;
+const couple = new Image(); couple.className = "couple"; couple.alt = ""; couple.src = "couple.webp"; stageEl.append(couple);
+(function show() { requestAnimationFrame(show);
+  const card = cards.find(c => c.style.visibility === "visible" && +c.style.opacity > .35); if (!card) return;
+  jaggo = /jaggo/i.test(card.textContent);
+  const src = arts[card.dataset.pic]?.ok ? card.dataset.pic : ""; if (src === current) return;
+  current = src; Object.entries(arts).forEach(([k, img]) => img.classList.toggle("on", k === src)); if (src) shower(); couple.classList.toggle("go", src === "reception.jpg"); })();
 const make = cls => { const b = document.createElement("button"); b.type = "button"; b.className = cls; document.body.append(b); return b; };
 const autoBtn = make("auto"), sound = make("hush");
 
-/* music: put your own song next to index.html with the name song.mp3 */
-let want = true;
-const song = new Audio(DATA.music); song.loop = true; song.preload = "auto";
-const playing = () => !song.paused;
-const paint = () => { const on = playing(); sound.textContent = on ? "♪" : want ? "♪ Tap for music" : "♪ Off"; sound.setAttribute("aria-label", on ? "Turn music off" : "Turn music on"); };
-const start = () => { want = true; return song.play().then(paint, paint); };
-const stop = () => { want = false; song.pause(); paint(); };
-song.onerror = () => sound.hidden = true; // no song file yet: no button
-sound.onclick = () => playing() ? stop() : start();
+/* sound: song.mp3 for the card, and dhol while Jaggo is on screen (your dhol.mp3, or a built one) */
+let want = true, ctx, loop, next = 0, step = 0;
+const song = new Audio(DATA.music); song.loop = true;
+let noSong = false; song.onerror = () => noSong = true;
+const live = () => ctx?.state === "running";
+const paint = () => { const on = want && live(); sound.textContent = on ? "♪" : want ? "♪ Tap for sound" : "♪ Off"; sound.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on"); };
+const start = () => { want = true; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  if (!ctx) { ctx = new AC(); ctx.onstatechange = paint; fetch("dhol.mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(b => loop = b).catch(() => {}); }
+  ctx.resume().then(paint, paint); if (!noSong) song.play().catch(() => {}); };
+const stop = () => { want = false; song.pause(); ctx?.suspend(); setTimeout(paint, 80); };
+sound.onclick = () => want && live() ? stop() : start();
+const hit = (t, from, to, len, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle";
+  o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len); };
+let source;
+setInterval(() => { const on = jaggo && want && live() && !document.hidden && loop;
+  song.volume = on ? .15 : 1; stageEl.classList.toggle("beat", jaggo);
+  if (on && !source) { source = ctx.createBufferSource(); source.buffer = loop; source.loop = true; source.connect(ctx.destination); source.start(); }
+  else if (!on && source) { source.stop(); source = null; }
+  sound.hidden = noSong && !loop && !!ctx; }, 100);
+
 /* phones allow sound only after one touch */
-["touchend", "click", "keydown"].forEach(e => addEventListener(e, ev => { if (want && !playing() && ev.target !== sound) start(); }));
-document.addEventListener("visibilitychange", () => { if (document.hidden) song.pause(); else if (want) start(); });
+["touchend", "click", "keydown"].forEach(e => addEventListener(e, ev => { if (want && !live() && ev.target !== sound) start(); }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { song.pause(); ctx?.suspend(); } else if (want && ctx) start(); });
 
 /* auto scroll */
-let on = false, pos = 0, before = 0, held = false, touchY = 0;
+let waited = 0, speed = .16, on = false, pos = 0, before = 0, held = false, touchY = 0;
 const end = () => document.documentElement.scrollHeight - innerHeight;
 const set = v => { on = v; pos = scrollY; before = 0; autoBtn.textContent = on ? "❚❚ Pause" : "▶ Auto"; };
 const run = t => { requestAnimationFrame(run); const dt = before ? Math.min(t - before, 50) / 1000 : 0; before = t;
   if (!on || held) return;
+  if (current !== "reception.jpg") waited = 0; else if (!waited && scrollY >= document.getElementById("track").offsetHeight - innerHeight - 6) waited = t + 5000;
+  if (t < waited) return;
   if (Math.abs(scrollY - pos) > 60) return set(false); // moved by hand
-  pos = Math.min(end(), pos + dt * document.getElementById("stage").offsetHeight * .18); scrollTo(0, pos);
+  const reading = [...document.querySelectorAll(".card")].some(c => c.style.visibility === "visible" && +c.style.opacity > .7);
+  const target = reading ? .16 : scrollY < document.getElementById("track").offsetHeight - innerHeight ? .46 : .14;
+  speed += (target - speed) * Math.min(1, dt * 4);
+  pos = Math.min(end(), pos + dt * document.getElementById("stage").offsetHeight * speed); scrollTo(0, pos);
   if (pos >= end() - 1) set(false); };
 autoBtn.onclick = () => { if (!on && scrollY >= end() - 2) scrollTo(0, 0); set(!on); };
 addEventListener("touchstart", e => { if (e.target === autoBtn || e.target === sound) return; held = true; touchY = e.touches[0].clientY; }, { passive: true });
@@ -289,7 +359,7 @@ addEventListener("touchmove", e => { if (held && Math.abs(e.touches[0].clientY -
 addEventListener("wheel", () => on && set(false), { passive: true });
 addEventListener("keydown", e => { if (on && /Arrow|Page|Home|End/.test(e.key)) set(false); });
 addEventListener("click", e => { if (e.target.closest(".btn")) set(false); });
-set(false); paint(); start(); requestAnimationFrame(run);
+set(false); paint(); requestAnimationFrame(run);
 const load = document.getElementById("load"), go = () => setTimeout(() => { if (scrollY < 20 && !matchMedia("(prefers-reduced-motion: reduce)").matches) set(true); }, 1500);
 load.classList.contains("done") ? go() : new MutationObserver((m, o) => { if (load.classList.contains("done")) { o.disconnect(); go(); } }).observe(load, { attributes: true });
 }
