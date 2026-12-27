@@ -96,14 +96,24 @@ form .btn{margin:6px 0 0}
 .mala.on g{opacity:1;transform:none}
 .dholbtn{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 84px);white-space:nowrap;padding:14px 26px;border:0;border-radius:99px;background:var(--rani);color:#fff6e6;font:inherit;box-shadow:0 6px 22px rgba(75,18,48,.35);cursor:pointer}
 .dholbtn[hidden]{display:none}
-.couple{position:absolute;left:0;right:0;margin:0 auto;bottom:5%;height:43%;z-index:2;opacity:0;pointer-events:none;transform-origin:50% 100%}
-.couple.go{opacity:1;animation:walk 2.5s ease-in-out forwards,step .55s ease-in-out infinite}
-@keyframes walk{from{transform:none}to{transform:translateY(-60%) scale(.31)}}
+.couple{position:absolute;left:0;right:0;margin:0 auto;bottom:5%;height:37%;z-index:2;opacity:0;pointer-events:none;transform-origin:50% 100%}
+.couple.go{opacity:1;animation:walk 4.5s ease-in-out forwards,step .8s ease-in-out infinite}
+@keyframes walk{from{transform:none}to{transform:translateY(-58%) scale(.31)}}
 @keyframes step{50%{translate:0 -5px;rotate:.5deg}}
 .art.on[src="reception.jpg"]{transform:none}
 .art[src="reception.jpg"]{transform:none}
 @media(prefers-reduced-motion:reduce){.couple.go{animation:none}}
 .invite p{max-width:300px;margin:6px auto 0}.invite .names{font-size:clamp(46px,calc(var(--t)*.16),90px)}
+.card .big{font-size:clamp(24px,calc(var(--t)*.074),38px)}
+.card .small{font-size:clamp(19px,calc(var(--t)*.052),24px);margin-top:3px}
+.card .invite .small{font-size:clamp(17px,calc(var(--t)*.046),20px)}
+.art{top:14%;height:86%;-webkit-mask-image:linear-gradient(transparent,#000 20%);mask-image:linear-gradient(transparent,#000 20%)}
+.veil{position:absolute;inset:0;background:linear-gradient(#f3d9cc,#fae9d3 40%,#f6e2c8);opacity:0;transition:opacity 1s}
+.veil.on{opacity:1}
+.photos{position:relative}
+.day{margin-bottom:30px}
+.day h3{font-weight:400;font-size:24px;color:var(--rani);margin-top:18px}
+.band{background:var(--rani);color:#fff6e6;border-radius:99px;padding:12px 10px;font-size:19px}
 </style>
 </head>
 <body>
@@ -145,7 +155,7 @@ const DATA = {
   music: "song.mp3",
   closing: "With love, the Monga family", hashtag: "",
   words: { and: "and", blessings: "With the blessings of", open: "Scroll to open the doors", countdown: "Until we say yes",
-    days: "days", hours: "hours", minutes: "minutes", seconds: "seconds", functions: "The celebrations", dress: "Wear", story: "Our story", photos: "The two of us",
+    days: "days", hours: "hours", minutes: "minutes", seconds: "seconds", functions: "Save the dates", dress: "Wear", story: "Our story", photos: "The two of us",
     venue: "Where", directions: "Get directions", calendar: "Add to calendar", notes: "Good to know", rsvp: "Will you come?", rsvpBy: "Please reply by",
     yourName: "Your name", answer: "Your answer", guests: "How many of you", yes: "Yes, we will be there", no: "Sorry, we can't make it", send: "Send on WhatsApp", locale: "en-IN" }
 };
@@ -169,14 +179,14 @@ $("mono").textContent = `${[...A.name][0]} & ${[...B.name][0]}`;
 /* 1. cards: every scene of the film has a resting place [from, to] in seconds */
 const sceneOf = f => f.scene || (/reception|after ?party|vidaa?i|griha/i.test(f.name) ? "after"
   : /haldi|meh[ea]?n?di|pu?o?ja|poojan|tilak|chaak|mayra|bhaat|mandap|ganesh/i.test(f.name) || (f.time && f.time < "17:00") ? "day" : "night");
-const fnHtml = (f, n) => `<div class="fn write" data-art="${esc(f.art || "")}" data-light="${f.light || ""}">${esc(f.name)}</div>` + p("big", longDay(f.date)) + p("small", [clock(f.time) + (f.onwards ? " onwards" : ""), f.place].filter(Boolean).join(", ")) + (n > 1 ? "" : p("small", f.dress && `${W.dress}: ${f.dress}`));
+const fnHtml = (f, n) => `<div class="fn write" data-art="${esc(f.art || "")}" data-light="${f.light || ""}">${esc(f.name)}</div>` + p("big", longDay(f.date)) + p("small", clock(f.time) + (f.onwards ? " onwards" : "")) + p("small", f.place);
 const fnCards = s => { const l = DATA.functions.filter(f => sceneOf(f) === s), n = l.length > 4 ? 2 : 1, out = [];
   for (let i = 0; i < l.length; i += n) out.push(l.slice(i, i + n).map(f => fnHtml(f, n)).join('<div class="gap"></div>')); return { list: out, two: n > 1 }; };
 const D = fnCards("day"), N = fnCards("night"), R = fnCards("after");
 const blessed = DATA.blessings.length ? p("small", W.blessings) + DATA.blessings.map(b => p("big gap", b)).join("") : "";
 const one = x => `<div class="${nameCls} write">${esc(x.name)}</div>` + p("small", x.family);
 const couple = `<div class="invite">${p("small", DATA.invite)}${one(A)}<span class="and">&amp;</span>${one(B)}</div>`;
-const wedding = `<div class="fn write" data-art="wedding.jpg" data-light="1">${esc(DATA.weddingTitle)}</div>` + p("big", longDay(DATA.date)) + p("small", DATA.weddingNote || clock(DATA.time)) + p("small gap", DATA.venue.name);
+const wedding = `<div class="fn write" data-art="wedding.jpg" data-light="1">${esc(DATA.weddingTitle)}</div>` + p("big", "Ring and Wedding Ceremony") + p("big", longDay(DATA.date)) + p("small", "10:00 am onwards") + p("small", "Green Lounge, GT Karnal Road");
 const SCENES = [
   { at: [0, .25],       cards: [""] },
   { at: [3.65, 3.95],   cards: [p("hi", DATA.shloka) + ""] },
@@ -192,7 +202,7 @@ let y = 0, last = 0;
 stage.insertAdjacentHTML("beforeend", `<div class="hint" id="hint"><span>${esc(W.open)}</span><i></i></div>`);
 tl.to("#hint", { autoAlpha: 0, duration: 14 }, 4);
 SCENES.forEach((s, i) => {
-  const go = (s.at[0] - last) * PACE;
+  const go = i >= 4 ? 10 : (s.at[0] - last) * PACE; // pictures cover the film here
   if (i) { tl.to(film, { t: s.at[0], duration: go }, y); y += go; }
   last = s.at[0];
   const hold = i ? s.cards.length * HOLD : 18;
@@ -258,15 +268,17 @@ frame();
 const toran = `<svg class="toran" viewBox="0 0 390 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 53 }, (_, i) => { const u = i % 13 / 13, x = i * 7.5, yy = 6 + Math.sin(u * Math.PI) * 24; return `<circle cx="${x}" cy="${yy}" r="5" fill="${i % 3 ? "#ee9a2c" : "#f4b73f"}"/>` + (i % 13 ? "" : `<path d="M${x} 8q9 13 0 30q-9-17 0-30" fill="#5d7f43"/>`); }).join("")}</svg>`;
 const sec = (title, html) => html ? `<section>${title ? `<h2>${esc(title)}</h2>` : ""}${html}</section>` : "";
 const all = [...DATA.functions, ...(DATA.date ? [{ name: DATA.weddingTitle, date: DATA.date, time: DATA.time, onwards: 1, place: DATA.venue.name + ", GT Karnal Road", dress: "" }] : [])].sort((a, b) => order(a).localeCompare(order(b)));
-const list = all.length ? `<ul class="list">${all.map(f => `<li>${f.date ? `<time datetime="${esc(f.date)}"><b>${day(f.date, { day: "numeric" })}</b>${day(f.date, { month: "short" })}</time>` : "<span></span>"}<div><h3>${esc(f.name)}</h3>${p("small", [f.date && day(f.date, { weekday: "long" }), clock(f.time) + (f.onwards ? " onwards" : "")].filter(Boolean).join(", "))}${p("small", f.place)}${(v => v && v.maps ? `<a class="small way" target="_blank" rel="noopener" href="${esc(v.maps)}">${esc(W.directions)}</a>` : "")(DATA.venues.find(v => (f.place || "").includes(v.key)))}${p("small", f.dress && `${W.dress}: ${f.dress}`)}</div></li>`).join("")}</ul>` : "";
+const inList = f => f.name === DATA.weddingTitle ? "Ring and Wedding Ceremony" : f.name;
+const list = [...new Set(all.map(f => f.date))].map(d => `<div class="day"><p class="band">${day(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>${all.filter(f => f.date === d).map(f => `<h3>${esc(inList(f))}</h3>${p("small", clock(f.time) + (f.onwards ? " onwards" : ""))}${p("small", f.place)}${(v => v && v.maps ? `<a class="small way" target="_blank" rel="noopener" href="${esc(v.maps)}">${esc(W.directions)}</a>` : "")(DATA.venues.find(v => (f.place || "").includes(v.key)))}`).join("")}</div>`).join("");
 const when = DATA.date ? new Date(`${DATA.date}T${DATA.time || "12:00"}:00${DATA.utcOffset}`) : null, V = DATA.venue;
 const map = V.maps || (V.name || V.address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([V.name, V.address].filter(Boolean).join(", ")) : "");
 const count = when && when > Date.now() ? `<div class="count">${["days", "hours", "minutes", "seconds"].map(k => `<div><b id="c-${k}">0</b><span>${esc(W[k])}</span></div>`).join("")}</div>` : "";
 const phone = String(DATA.rsvp.whatsapp || "").replace(/\D/g, "").replace(/^0+/, "").replace(/^(\d{10})$/, "91$1");
 const form = phone ? `<form id="rsvp"><label>${esc(W.yourName)}<input id="r-name" autocomplete="name" required></label><label>${esc(W.guests)}<select id="r-n">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option>${n}</option>`).join("")}</select></label><label>${esc(W.answer)}<select id="r-a"><option>${esc(W.yes)}</option><option>${esc(W.no)}</option></select></label><button class="btn">${esc(W.send)}</button></form>` : "";
 const blocks = [
+  sec(W.functions, list),
   sec(W.countdown, count + (when ? `<button class="btn line" id="ics">${esc(W.calendar)}</button>` : "")),
-  sec(W.functions, list), sec(W.story, p("", DATA.story)),
+  sec(W.story, p("", DATA.story)),
   sec(W.photos, DATA.photos.length ? `<div class="photos">${DATA.photos.map(s => `<img src="${esc(s)}" alt="${esc(both)}" loading="lazy">`).join("")}</div>` : ""),
   sec(W.venue, `<i id="where"></i>` + DATA.venues.map(v => `<div class="gap">${p("big", v.name)}${p("small", v.address)}${p("small", v.events)}${v.maps ? `<a class="btn" href="${esc(v.maps)}" target="_blank" rel="noopener">${esc(W.directions)}</a>` : ""}</div>`).join("<br>")),
   sec(W.notes, DATA.notes.map(n => p("gap", n)).join("")),
@@ -302,6 +314,7 @@ cards.forEach(card => { card.style.zIndex = 3; const t = card.querySelector("[da
   const img = arts[src] = new Image(); img.className = "art"; img.alt = "";
   img.onload = () => { img.ok = true; cards.forEach(c => c.dataset.pic === src && t.dataset.light && c.classList.remove("night")); stageEl.append(img); };
   img.src = src; });
+const veil = document.createElement("div"); veil.className = "veil"; document.getElementById("petals").before(veil);
 const shower = () => { if (calmer) return; for (let i = 0; i < 26; i++) { const b = document.createElement("i"); b.className = "fall";
   b.style.cssText = `left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s;animation-duration:${2 + Math.random() * 2}s;background:${["#ee9a2c", "#f4b73f", "#d43a7c"][i % 3]}`;
   b.onanimationend = () => b.remove(); (scrollY > document.getElementById("track").offsetHeight - innerHeight ? document.body : stageEl).append(b); } };
@@ -311,7 +324,7 @@ const couple = new Image(); couple.className = "couple"; couple.alt = ""; couple
   const card = cards.find(c => c.style.visibility === "visible" && +c.style.opacity > .35); if (!card) return;
   jaggo = /jaggo/i.test(card.textContent);
   const src = arts[card.dataset.pic]?.ok ? card.dataset.pic : ""; if (src === current) return;
-  current = src; Object.entries(arts).forEach(([k, img]) => img.classList.toggle("on", k === src)); if (src) shower(); couple.classList.toggle("go", src === "reception.jpg"); })();
+  current = src; veil.classList.toggle("on", !!src); Object.entries(arts).forEach(([k, img]) => img.classList.toggle("on", k === src)); if (src) shower(); couple.classList.toggle("go", src === "reception.jpg"); })();
 const make = cls => { const b = document.createElement("button"); b.type = "button"; b.className = cls; document.body.append(b); return b; };
 const autoBtn = make("auto"), sound = make("hush");
 
@@ -339,22 +352,10 @@ setInterval(() => { const on = jaggo && want && live() && !document.hidden && lo
   else if (!on && source) { source.stop(); source = null; }
   sound.hidden = noSong && !loop && !!ctx; }, 100);
 
-/* scratch for the date, and the varmala */
+/* the garlands */
 const paper = document.querySelector(".paper");
 if (paper) {
-  const date = new Date(DATA.date + "T12:00:00");
-  paper.insertAdjacentHTML("afterbegin", `<section id="games"><h2>Save the date</h2><p class="small">Scratch the gold with your finger</p><div class="scratch gap" role="button" tabindex="0" aria-label="Reveal the date"><p class="big">${date.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p><p>${date.toLocaleDateString("en-IN", { weekday: "long" })}</p><canvas width="310" height="150"></canvas></div></section>
-<section><h2>The garlands</h2><div class="mala"><img src="varmala.jpg" alt="Bride and groom"><svg viewBox="0 0 410 590" preserveAspectRatio="none" aria-hidden="true"></svg></div><button type="button" class="btn">Exchange garlands 🌸</button></section>`);
-  const box = paper.querySelector(".scratch"), cv = box.querySelector("canvas"), g = cv.getContext("2d");
-  const gold = g.createLinearGradient(0, 0, 310, 150); ["#b8862f", "#f3d589", "#a8742a"].forEach((c, i) => gold.addColorStop(i / 2, c));
-  g.fillStyle = gold; g.fillRect(0, 0, 310, 150); g.fillStyle = "#4b1230"; g.font = "20px Marcellus, serif"; g.textAlign = "center"; g.fillText("✨ Scratch here ✨", 155, 82);
-  g.globalCompositeOperation = "destination-out";
-  const cells = new Set(), reveal = () => { if (box.classList.contains("open")) return; box.classList.add("open"); shower(); };
-  const rub = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * 310 / r.width, y = (e.clientY - r.top) * 150 / r.height;
-    g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); cells.add((x / 31 | 0) + ":" + (y / 30 | 0)); if (cells.size > 20) reveal(); };
-  cv.onpointerdown = e => { set(false); cv.setPointerCapture(e.pointerId); rub(e); };
-  cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) rub(e); };
-  box.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } };
+  paper.insertAdjacentHTML("afterbegin", `<section id="games"><h2>The garlands</h2><div class="mala"><img src="varmala.jpg" alt="Bride and groom"><svg viewBox="0 0 410 590" preserveAspectRatio="none" aria-hidden="true"></svg></div><button type="button" class="btn">Exchange garlands 🌸</button></section>`);
   const mala = paper.querySelector(".mala");
   const garland = (x, y) => "<g>" + Array.from({ length: 25 }, (_, i) => { const u = i / 24, a = Math.PI * u;
     return `<circle cx="${x - Math.cos(a) * 46}" cy="${y + Math.sin(a) * 118}" r="10" fill="${["#ee9a2c", "#fff4e0", "#d43a7c"][i % 3]}" stroke="#a8742a"/>`; }).join("") + "</g>";
@@ -382,10 +383,15 @@ const run = t => { requestAnimationFrame(run); const dt = before ? Math.min(t - 
   if (card && !done.has(card)) { // let the writing finish, then stop to read
     if (!mark || mark.card !== card) mark = { card, y: scrollY };
     if (scrollY - mark.y > h * .26) rest(card, card.querySelector(".invite") ? 5 : card.querySelector(".hi") ? 1.5 : 2.8, t); }
-  [["#games", 3], [".list", 3.5], [".photos", 2], ["#where", 3.5]].forEach(([q, secs]) => { const el = document.querySelector(q);
-    if (el && el.getBoundingClientRect().top < innerHeight * .2) rest(q, secs, t); });
-  const list = document.querySelector(".list");
-  if (list && list.getBoundingClientRect().bottom < innerHeight * .92) rest("list-end", 2.5, t);
+  const near = (el, at) => el && el.getBoundingClientRect().top < innerHeight * at;
+  const mala = document.querySelector(".mala");
+  if (near(mala, .3) && !done.has("mala")) { mala.classList.add("on"); rest("mala", 3.5, t); }
+  document.querySelectorAll(".day").forEach(el => near(el, .2) && rest(el, 3, t));
+  if (near(document.getElementById("where"), .25)) rest("where", 3, t);
+  const strip = document.querySelector(".photos");
+  if (near(strip, .25) && !done.has("photos")) { const pics = [...strip.children];
+    pics.forEach((im, i) => setTimeout(() => on && strip.scrollTo({ left: im.offsetLeft - (strip.clientWidth - im.clientWidth) / 2, behavior: "smooth" }), i * 1800));
+    rest("photos", pics.length * 1.8 + .5, t); }
   const target = card ? .16 : inFilm ? .46 : .13;
   speed += (target - speed) * Math.min(1, dt * 4);
   pos = Math.min(end(), pos + dt * h * speed); scrollTo(0, pos);
